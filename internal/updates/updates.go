@@ -9,28 +9,22 @@ import (
 	"nbl/internal/registry"
 )
 
-// Item è un aggiornamento in sospeso, con il gestore e il backend che l'hanno trovato.
 type Item struct {
 	Manager string
 	Backend backend.Backend
 	Update  backend.Update
 }
 
-// Group raccoglie gli aggiornamenti di un gestore.
 type Group struct {
 	Manager string
 	Items   []Item
 }
 
-// Result è l'esito del download di un changelog.
 type Result struct {
 	Changelog backend.Changelog
 	Err       error
 }
 
-// Collect interroga in parallelo tutti i gestori attivi.
-// I gruppi escono nello stesso ordine della configurazione; i gestori
-// che hanno dato errore finiscono tra gli avvisi e non nei gruppi.
 func Collect(cfg *config.Config) ([]Group, []string) {
 	var managers []config.Manager
 	for _, m := range cfg.Managers {
@@ -52,7 +46,7 @@ func Collect(cfg *config.Config) ([]Group, []string) {
 
 			b, ok := registry.Get(m.Backend)
 			if !ok {
-				warns[i] = fmt.Sprintf("%s: backend sconosciuto %q, saltato", m.Name, m.Backend)
+				warns[i] = fmt.Sprintf("%s: unknown backend %q, skipped", m.Name, m.Backend)
 				return
 			}
 			ups, err := b.ListUpdates()
@@ -80,7 +74,6 @@ func Collect(cfg *config.Config) ([]Group, []string) {
 	return outGroups, outWarns
 }
 
-// Flatten mette in fila gli elementi di tutti i gruppi, nello stesso ordine.
 func Flatten(groups []Group) []Item {
 	var out []Item
 	for _, g := range groups {
@@ -89,9 +82,6 @@ func Flatten(groups []Group) []Item {
 	return out
 }
 
-// FetchChangelogs scarica i changelog con un numero fisso di worker.
-// results[i] corrisponde a items[i]. progress, se non è nil, viene chiamata
-// dopo ogni download, sempre dalla goroutine che ha chiamato FetchChangelogs.
 func FetchChangelogs(items []Item, workers int, progress func(done, total int)) []Result {
 	workers = max(1, workers)
 	results := make([]Result, len(items))
@@ -111,15 +101,13 @@ func FetchChangelogs(items []Item, workers int, progress func(done, total int)) 
 		}()
 	}
 
-	// Il feeder gira a parte, altrimenti bloccherebbe il ciclo qui sotto.
 	go func() {
 		for i := range items {
 			jobs <- i
 		}
-		close(jobs) // i worker escono dal loro "for range"
+		close(jobs)
 	}()
 
-	// Quando tutti i worker hanno finito, chiudiamo finished.
 	go func() {
 		wg.Wait()
 		close(finished)

@@ -13,7 +13,7 @@ type fakeBackend struct{}
 func (fakeBackend) ListUpdates() ([]backend.Update, error) { return nil, nil }
 
 func (fakeBackend) Changes(u backend.Update) (backend.Changelog, error) {
-	time.Sleep(50 * time.Millisecond) // finta attesa di rete
+	time.Sleep(50 * time.Millisecond)
 	return backend.Changelog{
 		Entries:  []backend.ChangeEntry{{Version: u.NewVersion, Text: u.Name}},
 		Complete: true,
@@ -36,16 +36,14 @@ func TestFetchChangelogs(t *testing.T) {
 	elapsed := time.Since(start)
 
 	if len(results) != 20 || calls != 20 {
-		t.Fatalf("attesi 20 risultati e 20 chiamate, trovati %d e %d", len(results), calls)
+		t.Fatalf("expected 20 results and 20 calls, found %d e %d", len(results), calls)
 	}
-	// L'ordine dei risultati deve corrispondere a quello degli elementi.
 	for i, r := range results {
 		if r.Changelog.Entries[0].Text != items[i].Update.Name {
-			t.Errorf("risultato %d fuori posto: %+v", i, r)
+			t.Errorf("result %d shifted: %+v", i, r)
 		}
 	}
-	// In sequenza servirebbe circa 1 secondo; con 5 worker circa 200 ms.
 	if elapsed > 600*time.Millisecond {
-		t.Errorf("troppo lento (%v): il download non è parallelo?", elapsed)
+		t.Errorf("too slow (%v): download is not parallelized?", elapsed)
 	}
 }

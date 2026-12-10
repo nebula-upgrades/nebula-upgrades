@@ -8,19 +8,16 @@ import (
 	"github.com/BurntSushi/toml"
 )
 
-// Manager will describe a package manager in the configuration file
 type Manager struct {
 	Name    string `toml:"name"`
 	Backend string `toml:"backend"`
 	Enabled *bool  `toml:"enabled"`
 }
 
-// IsEnabled will tell if the manager is active è attivo. if "enabled" is null, the output will be true.
 func (m Manager) IsEnabled() bool {
 	return m.Enabled == nil || *m.Enabled
 }
 
-// Config is the file content.
 type Config struct {
 	Managers []Manager `toml:"manager"`
 }

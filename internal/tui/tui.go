@@ -17,7 +17,6 @@ const (
 	modeDetail
 )
 
-// changelogMsg è il messaggio che arriva quando un changelog è stato scaricato.
 type changelogMsg struct {
 	index int
 	cl    backend.Changelog
@@ -26,16 +25,15 @@ type changelogMsg struct {
 
 type model struct {
 	items         []updates.Item
-	cursor        int // riga selezionata
-	top           int // prima riga visibile della lista
+	cursor        int
+	top           int
 	mode          mode
 	width, height int
 
-	cache  map[int]changelogMsg // changelog già scaricati, per indice
-	scroll int                  // scorrimento nella vista di dettaglio
+	cache  map[int]changelogMsg
+	scroll int
 }
 
-// Run apre la TUI e ritorna quando l'utente esce.
 func Run(items []updates.Item) error {
 	m := model{
 		items:  items,
@@ -47,7 +45,6 @@ func Run(items []updates.Item) error {
 	return err
 }
 
-// fetch è un Cmd: scarica il changelog in background e poi manda un messaggio.
 func fetch(i int, it updates.Item) tea.Cmd {
 	return func() tea.Msg {
 		cl, err := it.Backend.Changes(it.Update)
@@ -134,13 +131,10 @@ func (m model) detailKey(key string) model {
 	return m
 }
 
-// bodyHeight è il numero di righe disponibili per il contenuto:
-// l'altezza totale meno intestazione, riga vuota e riga di aiuto.
 func (m model) bodyHeight() int {
 	return max(1, m.height-3)
 }
 
-// ensureVisible fa scorrere la lista in modo che la riga selezionata si veda.
 func (m *model) ensureVisible() {
 	h := m.bodyHeight()
 	if m.cursor < m.top {
@@ -155,17 +149,16 @@ func (m model) maxScroll() int {
 	return max(0, len(m.detailLines())-m.bodyHeight())
 }
 
-// detailLines costruisce le righe del changelog dell'elemento selezionato.
 func (m model) detailLines() []string {
 	r, ok := m.cache[m.cursor]
 	if !ok {
-		return []string{"Caricamento del changelog…"}
+		return []string{"loading…"}
 	}
 	if r.err != nil {
-		return wrap("Errore: "+r.err.Error(), m.width)
+		return wrap("Error: "+r.err.Error(), m.width)
 	}
 	if len(r.cl.Entries) == 0 {
-		return []string{"(nessuna voce di changelog disponibile)"}
+		return []string{"(Changelog was not found)"}
 	}
 
 	var out []string
@@ -175,7 +168,7 @@ func (m model) detailLines() []string {
 		out = append(out, "")
 	}
 	if !r.cl.Complete {
-		out = append(out, wrap("⚠ versione installata non trovata nel changelog: mostro solo l'ultima voce", m.width)...)
+		out = append(out, wrap("⚠ Installed version was not found in changelog", m.width)...)
 	}
 	return out
 }
@@ -188,13 +181,13 @@ func (m model) View() tea.View {
 		s = m.viewDetail()
 	}
 	v := tea.NewView(s)
-	v.AltScreen = true // schermo intero, il terminale si ripristina all'uscita
+	v.AltScreen = true
 	return v
 }
 
 func (m model) viewList() string {
 	var b strings.Builder
-	b.WriteString(truncate(fmt.Sprintf("nbl — %d aggiornamenti", len(m.items)), m.width))
+	b.WriteString(truncate(fmt.Sprintf("nbl — %d updates", len(m.items)), m.width))
 	b.WriteString("\n\n")
 
 	for row := 0; row < m.bodyHeight(); row++ {
@@ -205,7 +198,6 @@ func (m model) viewList() string {
 				it.Update.Name, it.Update.OldVersion, it.Update.NewVersion, it.Manager)
 
 			if i == m.cursor {
-				// \x1b[7m = colori invertiti, \x1b[0m = torna normale
 				b.WriteString("\x1b[7m" + pad(truncate("> "+line, m.width), m.width) + "\x1b[0m")
 			} else {
 				b.WriteString(truncate("  "+line, m.width))
@@ -213,7 +205,7 @@ func (m model) viewList() string {
 		}
 		b.WriteString("\n")
 	}
-	b.WriteString(truncate("↑/↓ muovi · invio apri changelog · q esci", m.width))
+	b.WriteString(truncate("[↑/↓] move - [enter] open changelog - [q] exit", m.width))
 	return b.String()
 }
 
@@ -236,11 +228,10 @@ func (m model) viewDetail() string {
 		}
 		b.WriteString("\n")
 	}
-	b.WriteString(truncate("↑/↓ scorri · pgup/pgdn pagina · esc indietro · q esci", m.width))
+	b.WriteString(truncate("[↑/↓] move - [pgup/pgdn] page - [esc] go back - [q] quit", m.width))
 	return b.String()
 }
 
-// truncate accorcia il testo alla larghezza data, aggiungendo "…".
 func truncate(s string, width int) string {
 	r := []rune(s)
 	if width < 1 {
@@ -252,7 +243,6 @@ func truncate(s string, width int) string {
 	return string(r[:width-1]) + "…"
 }
 
-// pad aggiunge spazi a destra fino alla larghezza data.
 func pad(s string, width int) string {
 	n := len([]rune(s))
 	if n >= width {
@@ -261,7 +251,6 @@ func pad(s string, width int) string {
 	return s + strings.Repeat(" ", width-n)
 }
 
-// wrap spezza le righe più lunghe della larghezza data.
 func wrap(text string, width int) []string {
 	width = max(width, 10)
 	var out []string

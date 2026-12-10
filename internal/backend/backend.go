@@ -25,7 +25,6 @@ type Backend interface {
 	Changes(u Update) (Changelog, error)
 }
 
-// Summary restituisce una riga che riassume l'ultima voce del changelog.
 func (c Changelog) Summary() string {
 	if len(c.Entries) == 0 {
 		return ""
@@ -33,7 +32,7 @@ func (c Changelog) Summary() string {
 	for _, line := range strings.Split(c.Entries[0].Text, "\n") {
 		line = strings.TrimSpace(line)
 		if line == "" || strings.HasPrefix(line, "--") || strings.HasPrefix(line, "[") {
-			continue // righe vuote, firma del maintainer, intestazioni "[ Nome ]"
+			continue
 		}
 		return strings.TrimLeft(line, "*-+ ")
 	}
