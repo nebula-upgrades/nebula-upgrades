@@ -1,3 +1,6 @@
+<p align="center"><img src="assets/icon.png" width="128" height="128" alt="Ttylde icon"></p>
+
+
 # nebula (`nbl`)
 
 A terminal tool that shows **what changes** in pending updates, not just version numbers. For each package, it reads the changelog between the installed version and the new one, presenting it in a report or a navigable list.
