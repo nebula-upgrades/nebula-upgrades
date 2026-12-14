@@ -87,14 +87,6 @@ apt (3 updates)
 - Changelogs are re-downloaded on every run (an on-disk cache is planned).
 - The `nbl config` command is yet to be implemented: for now, the configuration file must be written manually.
 
-## Development
-
-```bash
-gofmt -l .
-go vet ./...
-go test -race ./...
-```
-
 ## Future Ideas
 
 - Initial setup wizard (`nbl config`) detecting managers found in `PATH`
