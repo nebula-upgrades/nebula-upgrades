@@ -76,8 +76,7 @@ apt (3 updates)
 
 - The program is **read-only**: the only operation that modifies the system is upgrading a package, and it runs only after your confirmation.
 - Commands are executed **without invoking a shell**, with separated arguments, and package names are validated.
-- `sudo` is used solely for upgrading, and is always visible in the command displayed before confirmation.
-- No code or backends are downloaded from the internet.
+- `sudo` will be used exclusively for upgrading, and will always be displayed before confirmation.
 
 ## Current Limitations
 
@@ -90,7 +89,7 @@ apt (3 updates)
 ## Future Ideas
 
 - Initial setup wizard (`nbl config`) detecting managers found in `PATH`
-- Backends for dnf, zypper, pacman, and Flatpak
+- Backends for other package managers (`dnf`, `zypper`, `pacman`, `flatpak`, ...)
 - On-disk changelog caching
 - `--json` output and external backends written in any language
 - Vulnerability (CVE) data per package manager
